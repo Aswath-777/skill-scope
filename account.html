@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-purple-100 via-pink-100 to-yellow-100 min-h-screen">
+
+<nav class="bg-purple-600 p-4 text-white flex justify-between shadow-lg">
+  <h1 class="text-2xl font-bold">My Learning Dashboard</h1>
+  <a href="/logout" class="bg-red-500 px-4 py-2 rounded hover:bg-red-600 transition">Logout</a>
+</nav>
+
+<div class="container mx-auto p-6">
+
+  <h2 class="text-3xl font-bold mb-6 text-purple-700">My Courses</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {% for course in user_courses %}
+    <div class="bg-white shadow-xl rounded-lg p-5 transform hover:scale-105 transition">
+      {% if course.image_url %}
+      <img src="{{ url_for('static', filename='images/' + course.image_url) }}" 
+           alt="{{ course.title }}" class="h-40 w-full object-cover rounded mb-4">
+      {% endif %}
+      <h3 class="text-xl font-bold mb-1">{{ course.title }}</h3>
+      <p class="text-gray-600 mb-2">{{ course.platform }}</p>
+
+      <div class="w-full bg-gray-200 rounded-full h-4 mb-2 overflow-hidden">
+       
+      </div>
+      <p class="text-sm mb-2">Progress: {{ course.progress|int }}%</p>
+
+      <form method="POST" class="flex items-center gap-2 mt-2">
+        <input type="hidden" name="course_id" value="{{ course.id }}">
+        <input type="number" name="progress" min="0" max="100" value="{{ course.progress|int }}"
+               class="border rounded px-2 py-1 w-20">
+        <button type="submit" class="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 transition">Update</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="text-gray-700 col-span-full">You have not enrolled in any courses yet.</p>
+    {% endfor %}
+  </div>
+
+  <h2 class="text-3xl font-bold mt-12 mb-6 text-purple-700">Suggested Courses</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {% for course in suggested_courses %}
+    <div class="bg-white shadow-xl rounded-lg p-5 transform hover:scale-105 transition">
+      {% if course.image_url %}
+      <img src="{{ url_for('static', filename='images/' + course.image_url) }}" 
+           alt="{{ course.title }}" class="h-40 w-full object-cover rounded mb-4">
+      {% endif %}
+      <h3 class="text-xl font-bold mb-1">{{ course.title }}</h3>
+      <p class="text-gray-600 mb-2">{{ course.platform }}</p>
+      <a href="{{ course.url }}" target="_blank"
+         class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 transition">Go to Course</a>
+    </div>
+    {% else %}
+    <p class="text-gray-700 col-span-full">No suggestions available.</p>
+    {% endfor %}
+  </div>
+
+</div>
+<div class="chat-container mt-8">
+  <h2 class="text-2xl font-bold mb-2">Chatbot</h2>
+  <div id="chat-output" class="bg-white p-4 rounded shadow mb-2 h-40 overflow-y-auto"></div>
+  <input id="chat-input" type="text" placeholder="Ask about courses..."
+         class="border rounded px-2 py-1 w-full">
+  <button onclick="sendMessage()" class="bg-purple-600 text-white px-3 py-1 rounded mt-2 hover:bg-purple-700">
+    Send
+  </button>
+</div>
+
+<script>
+async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const output = document.getElementById('chat-output');
+
+    const msg = input.value;
+    if (!msg) return;
+
+    // Show user message
+    output.innerHTML += `<div class="text-right text-purple-700 font-semibold">You: ${msg}</div>`;
+
+    // Send message to Flask
+    const res = await fetch('/chatbot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg })
+    });
+
+    const data = await res.json();
+
+    // Show bot response
+    output.innerHTML += `<div class="text-left text-green-700 font-medium">Bot: ${data.response}</div>`;
+    input.value = '';
+    output.scrollTop = output.scrollHeight;
+}
+</script>
+</body>
+</html>

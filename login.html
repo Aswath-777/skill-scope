@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-screen bg-cover bg-center flex items-center justify-center"
+      style="background-image: url('https://png.pngtree.com/thumb_back/fh260/background/20230704/pngtree-e-learning-in-the-digital-age-3d-rendering-of-books-and-image_3751082.jpg');">
+
+<div class="bg-white bg-opacity-90 p-8 rounded shadow-md w-96">
+  <h2 class="text-2xl font-bold mb-6 text-center">Login</h2>
+  <form method="POST">
+    <input type="text" name="username" placeholder="Username"
+           class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-purple-500">
+    <input type="password" name="password" placeholder="Password"
+           class="w-full p-2 mb-4 border rounded focus:outline-none focus:ring-2 focus:ring-purple-500">
+    <button type="submit"
+            class="w-full bg-purple-600 text-white p-2 rounded hover:bg-purple-700 transition">Login</button>
+  </form>
+  <p class="text-center mt-4 text-gray-700">Don't have an account? <a href="/register" class="text-purple-600 font-bold">Register</a></p>
+</div>
+
+</body>
+</html>

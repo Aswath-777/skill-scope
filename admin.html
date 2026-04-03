@@ -1,0 +1,73 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+<nav class="bg-blue-600 p-4 text-white flex justify-between">
+    <h1 class="text-xl font-bold">Admin Dashboard</h1>
+    <a href="/logout" class="bg-red-500 px-3 py-1 rounded">Logout</a>
+</nav>
+
+<div class="p-6">
+
+<!-- Flash messages for scraping or adding courses -->
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul class="mb-4">
+      {% for message in messages %}
+        <li class="bg-green-200 text-green-800 p-2 rounded mb-1">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<!-- Scrape Courses Button -->
+<form action="{{ url_for('scrape') }}" method="get" class="mb-6">
+    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+        Scrape New Courses
+    </button>
+</form>
+
+<h2 class="text-2xl font-bold mb-4">Add New Course</h2>
+<form method="POST" class="mb-6 grid gap-3 md:grid-cols-4">
+    <input type="text" name="title" placeholder="Course Title" class="p-2 border rounded">
+    <input type="text" name="url" placeholder="Course URL" class="p-2 border rounded">
+    <input type="text" name="platform" placeholder="Platform (e.g. Udemy)" class="p-2 border rounded">
+    <input type="text" name="image_url" placeholder="Image filename (e.g. python.jpg)" class="p-2 border rounded">
+    <button type="submit" class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 col-span-4">Add</button>
+</form>
+
+<h2 class="text-2xl font-bold mb-4">All Courses</h2>
+<table class="min-w-full bg-white shadow-md rounded">
+    <thead>
+        <tr class="bg-gray-200">
+            <th class="p-2 border">ID</th>
+            <th class="p-2 border">Title</th>
+            <th class="p-2 border">Platform</th>
+            <th class="p-2 border">Image</th>
+            <th class="p-2 border">URL</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for course in courses %}
+        <tr class="text-center border-b hover:bg-gray-100">
+            <td class="p-2">{{ course.id }}</td>
+            <td class="p-2">{{ course.title }}</td>
+            <td class="p-2">{{ course.platform }}</td>
+            <td class="p-2">
+                {% if course.image_url %}
+                <img src="{{ url_for('static', filename='images/' + course.image_url) }}" alt="img" class="h-10 mx-auto">
+                {% endif %}
+            </td>
+            <td class="p-2"><a href="{{ course.url }}" target="_blank" class="text-blue-500">Visit</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+</body>
+</html>
